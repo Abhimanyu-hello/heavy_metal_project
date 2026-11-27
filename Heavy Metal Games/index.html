@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Heavy Metal: Mengejar Rekor Baru — Arena Vanguard Game Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --frame-orange:#f28c18;
+  --frame-dark:#b85e07;
+  --screen-bg:#252422;
+  --panel:#1f2226;
+  --panel-border:#595348;
+  --gold:#f0c465;
+  --bronze:#b68036;
+  --text:#f3ece0;
+  --muted:#b7ae9c;
+  --ok:#3fb968;
+  --bad:#e04f3e;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100vh;background:#141312;font-family:Nunito,system-ui,sans-serif;color:var(--text);overflow-x:hidden}
+h1,h2,h3,.oswald,.btn-metal,.nav-tab{font-family:Oswald,Impact,sans-serif;letter-spacing:.03em}
+
+/* === BINGKAI KONSOL ORANYE UTAMA (FULL SCREEN) === */
+.stage{
+  min-height:100vh;
+  width:100%;
+  display:flex;
+  align-items:stretch;
+  justify-content:stretch;
+  padding:0;
+}
+.console-frame{
+  width:100%;
+  min-height:100vh;
+  background:var(--frame-orange);
+  border:4px solid #d9740b;
+  border-radius:0;
+  padding:10px;
+  display:flex;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.35);
+}
+.console-screen{
+  flex:1;
+  background:radial-gradient(circle at 50% 15%,#38342e,#191816 85%);
+  border:3px solid #141312;
+  border-radius:6px;
+  padding:12px 16px 14px;
+  position:relative;
+  min-height:calc(100vh - 28px);
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  overflow:hidden;
+}
+
+/* === PARTIKEL BARA EMAS & LATAR DINAMIS === */
+.embers-layer{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  overflow:hidden;
+  z-index:0;
+}
+.ember{
+  position:absolute;
+  bottom:-12px;
+  width:4px;
+  height:4px;
+  border-radius:50%;
+  background:radial-gradient(circle,#fff4c2 0%,#f28c18 65%,transparent 100%);
+  box-shadow:0 0 8px rgba(242,140,24,.8);
+  opacity:0;
+  animation:floatEmber linear infinite;
+}
+@keyframes floatEmber{
+  0%{transform:translateY(0) translateX(0) scale(.6);opacity:0}
+  20%{opacity:.75}
+  80%{opacity:.4}
+  100%{transform:translateY(-100vh) translateX(28px) scale(1.2);opacity:0}
+}
+.main-area,.nav-dock{position:relative;z-index:1}
+
+/* === HEADER DALAM GAME & DASHBOARD ATLET === */
+.game-header{
+  display:grid;
+  grid-template-columns:135px 1fr 225px;
+  gap:10px;
+  align-items:center;
+  background:linear-gradient(180deg,rgba(24,22,20,.92),rgba(16,15,13,.96));
+  border:2px solid #5c4b32;
+  border-radius:8px;
+  padding:8px 10px;
+}
+.header-brand{display:flex;flex-direction:column;align-items:center;text-align:center}
+.header-title{text-align:center}
+.header-title h1{
+  margin:0;
+  font-size:clamp(24px,4.2vw,38px);
+  line-height:1;
+  background:linear-gradient(180deg,#ffe08c 0%,#d19438 55%,#8c5819 100%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 0 #140d04);
+}
+.ribbon-sub{
+  display:inline-block;
+  margin-top:4px;
+  background:linear-gradient(90deg,#6e4719,#b87d32,#6e4719);
+  border:1px solid var(--gold);
+  color:#fff3d6;
+  font-family:Oswald,sans-serif;
+  font-size:13px;
+  padding:2px 18px;
+  border-radius:3px;
+  letter-spacing:.08em;
+}
+.dash-wrap{display:flex;flex-direction:column;gap:5px}
+.quick-tools{display:flex;justify-content:flex-end;gap:8px;align-items:center}
+.tool-btn{
+  background:linear-gradient(180deg,#3d362c,#231f1a);
+  border:1.5px solid var(--gold);
+  border-radius:999px;
+  padding:3px 10px;
+  font-size:11px;
+  font-weight:700;
+  color:var(--gold);
+  display:inline-flex;align-items:center;gap:5px;
+  cursor:pointer;
+}
+.tool-btn:hover{filter:brightness(1.15)}
+.athlete-box{
+  background:linear-gradient(180deg,#26282c,#17181b);
+  border:1.5px solid #6e5a3c;
+  border-radius:6px;
+  padding:5px 8px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+.athlete-stats{flex:1;font-size:11px;line-height:1.35}
+.athlete-stats .box-lbl{font-family:Oswald,sans-serif;color:var(--gold);font-size:11.5px;letter-spacing:.05em}
+.mini-bar{height:7px;background:#0d0e10;border:1px solid #6e5a3c;border-radius:4px;overflow:hidden;margin:2px 0}
+.mini-bar > div{height:100%;background:linear-gradient(90deg,#c97a1e,#f5c95d);transition:width .35s}
+.hearts{color:#ff4d4d;letter-spacing:1px;font-size:13px}
+.denis-mini-avatar{
+  width:42px;height:42px;border-radius:6px;
+  border:1.5px solid var(--gold);
+  background:#1f2c3d;
+  overflow:hidden;flex-shrink:0;
+}
+
+/* === AREA KONTEN UTAMA === */
+.main-area{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:10px;
+  min-height:0;
+}
+
+/* === SPLASH SCREEN (LOGO DEVELOPER & LOGO GAME) === */
+.splash-box{
+  flex:1;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:18px 10px;
+  animation:fadeIn .45s ease;
+}
+@keyframes fadeIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.float-logo{animation:floatLogo 3s ease-in-out infinite}
+@keyframes floatLogo{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.splash-actions{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap;justify-content:center}
+
+/* === TOMBOL METALIK === */
+.btn-metal{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(180deg,#e0af52,#9c6921);
+  border:2px solid #ffe094;
+  color:#1c1204;
+  border-radius:7px;
+  padding:9px 22px;
+  font-size:16px;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow:0 4px 0 #4d320b, 0 6px 14px rgba(0,0,0,.45);
+  transition:transform .14s ease,filter .18s ease,box-shadow .18s ease;
+}
+.btn-metal::after{
+  content:"";
+  position:absolute;
+  top:-50%;left:-75%;
+  width:50%;height:200%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);
+  transform:rotate(25deg);
+  transition:left .55s ease;
+  pointer-events:none;
+}
+.btn-metal:hover{filter:brightness(1.1);transform:translateY(-2px);box-shadow:0 6px 0 #4d320b, 0 10px 20px rgba(240,196,101,.28)}
+.btn-metal:hover::after{left:130%}
+.btn-metal:active{transform:translateY(2px);box-shadow:0 2px 0 #4d320b}
+.btn-dark{
+  background:linear-gradient(180deg,#3b3e45,#232529);
+  border:1.5px solid #8a7350;
+  color:var(--gold);
+  border-radius:7px;
+  padding:8px 16px;
+  font-family:Oswald,sans-serif;
+  font-size:14px;
+  cursor:pointer;
+  transition:transform .14s ease,border-color .18s ease,filter .18s ease;
+}
+.btn-dark:hover{border-color:var(--gold);filter:brightness(1.12);transform:translateY(-1px)}
+
+/* === ANIMASI MASUK KARTU & ELEMEN === */
+@keyframes cardPopIn{
+  0%{opacity:0;transform:translateY(14px) scale(.97)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes holoFlicker{
+  0%,100%{opacity:1;transform:translateY(0)}
+  50%{opacity:.82;transform:translateY(-2px)}
+}
+@keyframes denisBreathe{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-1.5px)}
+}
+@keyframes shakeWrong{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-6px)}
+  50%{transform:translateX(6px)}
+  75%{transform:translateX(-4px)}
+}
+@keyframes pulseCorrect{
+  0%{transform:scale(.96)}
+  50%{transform:scale(1.03)}
+  100%{transform:scale(1)}
+}
+
+/* === BERANDA: 4 KARTU MATERI === */
+.home-grid{
+  flex:1;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+  align-items:stretch;
+}
+.topic-card{
+  background:linear-gradient(180deg,#2c3036,#1b1d21);
+  border:2px solid #6b5b43;
+  border-radius:10px;
+  padding:16px 10px;
+  text-align:center;
+  cursor:pointer;
+  transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s,box-shadow .2s;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  animation:cardPopIn .4s ease backwards;
+}
+.topic-card:nth-child(1){animation-delay:.03s}
+.topic-card:nth-child(2){animation-delay:.09s}
+.topic-card:nth-child(3){animation-delay:.15s}
+.topic-card:nth-child(4){animation-delay:.21s}
+.topic-card svg{transition:transform .22s ease}
+.topic-card:hover svg,.topic-card.active svg{transform:scale(1.08)}
+.topic-card:hover,.topic-card.active{
+  transform:translateY(-4px);
+  border-color:var(--gold);
+  box-shadow:0 6px 20px rgba(240,196,101,.28);
+}
+.topic-card h3{margin:0;font-size:16px;color:#e8dfd1}
+.info-drawer{
+  background:linear-gradient(180deg,#1d2228,#14171c);
+  border:2px solid var(--bronze);
+  border-radius:8px;
+  padding:14px 18px;
+  animation:cardPopIn .35s ease;
+}
+.opt-btn.ok{background:linear-gradient(180deg,#286e43,#19472b);border-color:#5ce08d;animation:pulseCorrect .35s ease}
+.opt-btn.bad{background:linear-gradient(180deg,#7a2922,#4d1814);border-color:#ff7b6b;animation:shakeWrong .35s ease}
+.opt-btn:disabled{cursor:default}
+.feedback-box{
+  margin-top:8px;padding:8px 10px;border-radius:6px;font-size:12.5px;line-height:1.4;
+  animation:cardPopIn .28s ease;
+}
+.topic-card h3{margin:0;font-size:16px;color:#e8dfd1}
+.info-drawer{
+  background:linear-gradient(180deg,#1d2228,#14171c);
+  border:2px solid var(--bronze);
+  border-radius:8px;
+  padding:14px 18px;
+}
+.info-drawer h4{margin:0 0 5px;font-family:Oswald,sans-serif;color:var(--gold);font-size:18px}
+.info-drawer p{margin:0;font-size:14.5px;line-height:1.55;color:#ece4d5}
+
+/* === MAP PULAU ISOMETRIK === */
+.island-wrap{
+  flex:1;
+  background:#287c94;
+  border:3px solid #5e4b32;
+  border-radius:10px;
+  padding:12px 16px;
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+.map-banner{
+  background:linear-gradient(180deg,#4a3319,#2e1e0d);
+  border:2px solid var(--gold);
+  border-radius:6px;
+  padding:6px 22px;
+  font-family:Oswald,sans-serif;
+  font-size:19px;
+  color:var(--gold);
+  text-align:center;
+  max-width:440px;
+  margin:0 auto;
+  letter-spacing:.05em;
+}
+.map-svg{width:100%;flex:1;min-height:260px;max-height:58vh;display:block}
+.map-pin{cursor:pointer;transition:transform .18s}
+.map-pin:hover{filter:brightness(1.15)}
+.pin-pulse{animation:pinGlow 1.6s infinite}
+@keyframes pinGlow{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:.65;transform:scale(1.12)}
+}
+
+/* === ARENA KUIS & LIVE TRAINING === */
+.arena-banner{
+  background:linear-gradient(90deg,#191b1f,#2d271e,#191b1f);
+  border:1.5px solid #755e3b;
+  border-radius:6px;
+  padding:7px 12px;
+  text-align:center;
+  font-family:Oswald,sans-serif;
+  font-size:clamp(15px,2.4vw,20px);
+  color:#f5d076;
+}
+.arena-split{
+  flex:1;
+  display:grid;
+  grid-template-columns:1.05fr 1fr;
+  gap:12px;
+  align-items:stretch;
+}
+.stage-visual{
+  background:radial-gradient(circle at 55% 40%,#4c535e,#23272e 75%);
+  border:2px solid #63553f;
+  border-radius:8px;
+  padding:12px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  position:relative;
+  overflow:hidden;
+}
+.goal-sign{
+  background:#3b2713;
+  border:2px solid var(--gold);
+  border-radius:6px;
+  padding:5px 10px;
+  text-align:center;
+  box-shadow:0 4px 10px rgba(0,0,0,.45);
+}
+.goal-sign small{display:block;color:var(--gold);font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.06em}
+.goal-sign b{font-size:13.5px;color:#fff}
+.quiz-panel{
+  background:linear-gradient(180deg,#25282e,#191b1f);
+  border:2px solid #63553f;
+  border-radius:8px;
+  padding:12px;
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.q-badge{
+  display:inline-block;
+  background:#3c2d17;border:1px solid var(--gold);color:var(--gold);
+  font-family:Oswald,sans-serif;font-size:12px;padding:2px 10px;border-radius:4px;
+}
+.q-text{font-size:15px;font-weight:700;line-height:1.45;margin:8px 0 10px;color:#fff6e5}
+.opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt-btn{
+  background:linear-gradient(180deg,#333840,#23262c);
+  border:1.5px solid #696050;
+  border-radius:7px;
+  padding:8px 10px;
+  text-align:left;
+  color:var(--text);
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+  display:flex;align-items:center;gap:8px;
+  transition:border-color .15s,background .15s,transform .1s;
+}
+.opt-btn:hover:not(:disabled){border-color:var(--gold);transform:translateY(-1px)}
+.opt-btn b{
+  width:24px;height:24px;border-radius:4px;
+  background:#17191c;border:1px solid var(--gold);
+  color:var(--gold);font-family:Oswald,sans-serif;
+  display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.opt-btn.ok{background:linear-gradient(180deg,#286e43,#19472b);border-color:#5ce08d}
+.opt-btn.bad{background:linear-gradient(180deg,#7a2922,#4d1814);border-color:#ff7b6b}
+.opt-btn:disabled{cursor:default}
+.feedback-box{
+  margin-top:8px;padding:8px 10px;border-radius:6px;font-size:12.5px;line-height:1.4;
+}
+.feedback-box.ok{background:rgba(40,110,67,.35);border:1px solid #5ce08d;color:#d6ffe4}
+.feedback-box.bad{background:rgba(122,41,34,.35);border:1px solid #ff7b6b;color:#ffe0dc}
+
+/* === PANDUAN & TUJUAN === */
+.cols-3{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:stretch}
+.cols-2{flex:1;display:grid;grid-template-columns:repeat(2,1fr);gap:12px;align-items:stretch}
+.metal-card{
+  background:linear-gradient(180deg,#25282e,#181a1e);
+  border:2px solid #6b583c;
+  border-radius:8px;
+  padding:14px 16px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  animation:cardPopIn .4s ease backwards;
+  transition:border-color .2s,transform .2s;
+}
+.metal-card:hover{border-color:#9e8156;transform:translateY(-2px)}
+
+/* === PROFIL ATLET === */
+.profile-plate{
+  flex:1;
+  background:linear-gradient(135deg,#3a3d42 0%,#232529 50%,#32353b 100%);
+  border:3px solid #8c6d3f;
+  border-radius:10px;
+  padding:18px 20px;
+  box-shadow:inset 0 0 24px rgba(0,0,0,.55);
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+.profile-head{display:flex;align-items:center;gap:14px;border-bottom:1px solid #5c4b32;padding-bottom:12px;margin-bottom:12px}
+.season-bar{height:20px;background:#121316;border:2px solid var(--gold);border-radius:999px;overflow:hidden;margin:6px 0 4px}
+.season-bar > div{height:100%;background:linear-gradient(90deg,#c97a1e,#f5c95d);transition:width .4s}
+
+/* === BAR NAVIGASI BAWAH === */
+.nav-dock{
+  margin-top:10px;
+  padding-top:10px;
+  border-top:1px solid #4a4031;
+  display:flex;
+  justify-content:center;
+  gap:7px;
+  flex-wrap:wrap;
+}
+.nav-tab{
+  background:linear-gradient(180deg,#3a3936,#22211f);
+  border:1.5px solid #6e6352;
+  color:#dfd6c5;
+  border-radius:6px;
+  padding:6px 14px;
+  font-size:13.5px;
+  cursor:pointer;
+  transition:all .15s;
+}
+.nav-tab:hover{border-color:var(--gold);color:#fff}
+.nav-tab.active{
+  background:linear-gradient(180deg,#e0932b,#9e590c);
+  border-color:#ffd77d;
+  color:#fff8eb;
+  box-shadow:0 0 12px rgba(242,140,24,.45);
+}
+
+/* === RESPONSIVE === */
+@media(max-width:760px){
+  .game-header{grid-template-columns:1fr;text-align:center}
+  .quick-tools{justify-content:center}
+  .home-grid{grid-template-columns:repeat(2,1fr)}
+  .arena-split,.cols-3,.cols-2{grid-template-columns:1fr}
+  .opts-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<main class="stage">
+  <div class="console-frame">
+    <div class="console-screen">
+      <div class="embers-layer" aria-hidden="true">
+        <span class="ember" style="left:8%;animation-duration:7s;animation-delay:0s"></span>
+        <span class="ember" style="left:21%;animation-duration:9s;animation-delay:2s;width:3px;height:3px"></span>
+        <span class="ember" style="left:36%;animation-duration:6.5s;animation-delay:1s"></span>
+        <span class="ember" style="left:52%;animation-duration:8.5s;animation-delay:3.2s;width:5px;height:5px"></span>
+        <span class="ember" style="left:67%;animation-duration:7.5s;animation-delay:1.8s"></span>
+        <span class="ember" style="left:81%;animation-duration:9.5s;animation-delay:.6s;width:3px;height:3px"></span>
+        <span class="ember" style="left:93%;animation-duration:6.8s;animation-delay:2.7s"></span>
+      </div>
+      <div id="appContent" class="main-area"></div>
+      <nav id="navDock" class="nav-dock" aria-label="Navigasi Halaman Game"></nav>
+    </div>
+  </div>
+</main>
+
+<script>
+// === AUDIO EFEK SINTETIS (WEB AUDIO API) ===
+let soundOn = true;
+let audioCtx = null;
+function playTone(type) {
+  if (!soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+    if (type === "ok") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.08);
+      osc.frequency.setValueAtTime(783.99, now + 0.16);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+      osc.start(now); osc.stop(now + 0.32);
+    } else if (type === "bad") {
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(210, now);
+      osc.frequency.linearRampToValueAtTime(135, now + 0.25);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.start(now); osc.stop(now + 0.28);
+    } else if (type === "win") {
+      osc.type = "triangle";
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => osc.frequency.setValueAtTime(f, now + idx * 0.1));
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+      osc.start(now); osc.stop(now + 0.55);
+    } else {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(440, now);
+      gain.gain.setValueAtTime(0.07, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.start(now); osc.stop(now + 0.08);
+    }
+  } catch (e) {}
+}
+
+// === DATA 6 LOKASI & PERTANYAAN TOLAK PELURU ===
+const Q = [
+  {
+    loc: "Sekolah",
+    sub: "Ruang teori",
+    goal: "Kuasai aturan dasar ukuran lapangan & berat peluru resmi!",
+    tip: "Ingat Denis, diameter lingkaran standar internasional adalah 2,135 meter!",
+    t: "Berapakah diameter lingkaran lapangan tolak peluru dan berat peluru standar kategori senior putra?",
+    o: ["2,135 m & 7,26 kg", "2,50 m & 5,00 kg", "1,80 m & 6,00 kg", "3,00 m & 8,00 kg"],
+    a: 0,
+    e: "Diameter lingkaran tolak peluru resmi adalah 2,135 meter, dengan berat peluru senior putra 7,26 kg (senior putri 4 kg)."
+  },
+  {
+    loc: "Sektor lapangan",
+    sub: "Outdoor",
+    goal: "Pahami batas sudut sektor pendaratan & balok penahan!",
+    tip: "Perhatikan garis putih sektor lapangan agar tolakan tidak didiskualifikasi!",
+    t: "Berapa besar sudut sektor pendaratan sah pada lapangan tolak peluru standar?",
+    o: ["45,00°", "34,92°", "60,00°", "25,50°"],
+    a: 1,
+    e: "Sudut sektor pendaratan tolak peluru standar internasional adalah 34,92 derajat."
+  },
+  {
+    loc: "Gymnasium",
+    sub: "Latihan beban",
+    goal: "Latih kekuatan dorongan & posisi peluru di leher!",
+    tip: "Peluru harus menempel di leher dekat rahang, jangan ditarik ke belakang bahu!",
+    t: "Di manakah posisi peluru yang sah saat atlet bersiap melakukan tolakan di dalam lingkaran?",
+    o: ["Digenggam di telapak tangan bawah pinggang", "Ditempelkan di leher di bawah rahang", "Ditarik ke belakang kepala seperti lempar lembing", "Diangkat tinggi lurus di atas kepala"],
+    a: 1,
+    e: "Peluru wajib diletakkan pada pangkal jari dan ditempelkan di leher (di bawah rahang) sebelum didorong ke depan."
+  },
+  {
+    loc: "GOR Daerah",
+    sub: "Persiapan lomba",
+    goal: "Bandingkan gaya menyamping (Ortodoks) & membelakangi (O’Brien)!",
+    tip: "Gaya O'Brien membelakangi arah tolakan untuk menghasilkan momentum luncuran lebih besar!",
+    t: "Apa perbedaan utama antara gaya Ortodoks dan gaya Parry O’Brien dalam tolak peluru?",
+    o: ["Ortodoks menggunakan dua tangan, O'Brien satu tangan", "Ortodoks awalan menyamping, O’Brien awalan membelakangi sektor", "Ortodoks tanpa lingkaran, O'Brien memakai awalan lari 10 meter", "Ortodoks melompat ke depan, O'Brien berputar 3 kali"],
+    a: 1,
+    e: "Gaya Ortodoks dimulai dengan posisi tubuh menyamping ke arah sektor, sedangkan gaya O’Brien membelakangi arah tolakan."
+  },
+  {
+    loc: "Gymnasium",
+    sub: "Latihan elite",
+    goal: "Temukan sudut elevasi tolakan optimal untuk jarak terjauh!",
+    tip: "Dorong eksplosif dari kaki ke pinggul lalu lengan dengan sudut elevasi ideal!",
+    t: "Berapakah sudut tolakan (elevasi) paling optimal untuk menghasilkan jarak tolakan terjauh?",
+    o: ["15° – 20°", "40° – 42°", "70° – 75°", "85° – 90°"],
+    a: 1,
+    e: "Sudut tolakan optimal berada di kisaran 40° hingga 42° untuk memaksimalkan jarak parabola peluru."
+  },
+  {
+    loc: "Stadion Nasional",
+    sub: "Final kejuaraan",
+    goal: "Selesaikan final kejuaraan tanpa melakukan diskualifikasi (foul)!",
+    tip: "Setelah peluru jatuh, keluarlah lewat bagian belakang garis tengah lingkaran!",
+    t: "Manakah tindakan yang menyebabkan tolakan dianggap SAH oleh juri di Stadion Nasional?",
+    o: ["Menginjak bagian atas balok penahan (stop board)", "Peluru jatuh tepat di atas garis batas sektor", "Keluar lingkaran lewat bagian belakang setelah peluru mendarat", "Melempar peluru dari belakang garis bahu"],
+    a: 2,
+    e: "Atlet wajib tetap berada di dalam lingkaran sampai peluru mendarat, lalu keluar melalui bagian belakang lingkaran."
+  }
+];
+
+// === 4 KARTU MATERI DI BERANDA ===
+const TOPICS = [
+  {
+    id: "legalitas",
+    title: "LEGALITAS & ALAT",
+    desc: "Peluru standar berbentuk bulat licin dari besi/kuningan: kategori senior putra memiliki berat 7,26 kg dan putri 4 kg. Tolakan wajib dilakukan dengan mendorong dari leher menggunakan satu tangan, bukan melempar.",
+    svg: `<svg width="64" height="54" viewBox="0 0 64 54"><rect x="10" y="6" width="24" height="34" rx="3" fill="#3a2f22" stroke="#f0c465" stroke-width="2"/><line x1="15" y1="15" x2="29" y2="15" stroke="#f0c465" stroke-width="2"/><line x1="15" y1="22" x2="29" y2="22" stroke="#f0c465" stroke-width="2"/><circle cx="46" cy="24" r="9" fill="#64748b" stroke="#cbd5e1" stroke-width="2"/><circle cx="38" cy="39" r="8" fill="#475569" stroke="#cbd5e1" stroke-width="2"/><circle cx="52" cy="39" r="7" fill="#334155" stroke="#cbd5e1" stroke-width="2"/></svg>`
+  },
+  {
+    id: "lapangan",
+    title: "ATURAN LAPANGAN",
+    desc: "Lingkaran tolakan memiliki diameter 2,135 meter dengan balok penahan (stop board) di bagian depan. Sektor pendaratan membentuk sudut 34,92°. Atlet dilarang menginjak bagian atas balok penahan atau keluar lewat depan lingkaran.",
+    svg: `<svg width="74" height="54" viewBox="0 0 74 54"><circle cx="22" cy="27" r="13" fill="none" stroke="#f0c465" stroke-width="2.5"/><line x1="34" y1="21" x2="68" y2="8" stroke="#60a5fa" stroke-width="2"/><line x1="34" y1="33" x2="68" y2="46" stroke="#60a5fa" stroke-width="2"/><path d="M46 17 A18 18 0 0 1 46 37" fill="none" stroke="#f0c465" stroke-width="1.5" stroke-dasharray="3 2"/><text x="49" y="30" fill="#f0c465" font-size="8" font-family="Oswald">34,92°</text></svg>`
+  },
+  {
+    id: "teknik",
+    title: "PANDUAN TEKNIK",
+    desc: "Letakkan peluru pada pangkal jari-jari tangan (bukan telapak tangan), tempelkan rapat di leher di bawah rahang dengan siku terangkat ±45°. Tolakkan peluru ke depan atas secara eksplosif pada sudut optimal 40°–42°.",
+    svg: `<svg width="68" height="54" viewBox="0 0 68 54"><circle cx="22" cy="22" r="10" fill="#64748b" stroke="#cbd5e1" stroke-width="2"/><path d="M14 38 Q22 29 30 38" fill="none" stroke="#f5cca8" stroke-width="5" stroke-linecap="round"/><circle cx="46" cy="22" r="10" fill="#64748b" stroke="#cbd5e1" stroke-width="2"/><path d="M38 38 Q46 29 54 38" fill="none" stroke="#f5cca8" stroke-width="5" stroke-linecap="round"/></svg>`
+  },
+  {
+    id: "gaya",
+    title: "GAYA TOLAKAN",
+    desc: "Terdapat dua gaya utama: (1) Gaya Ortodoks dengan awalan menyamping terhadap arah sektor, dan (2) Gaya Parry O’Brien dengan awalan membelakangi sektor untuk menciptakan dorongan luncuran yang lebih jauh.",
+    svg: `<svg width="68" height="54" viewBox="0 0 68 54"><circle cx="22" cy="14" r="5" fill="#60a5fa"/><path d="M22 20 L22 34 L15 47 M22 34 L28 47 M14 25 L30 21" stroke="#60a5fa" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="46" cy="14" r="5" fill="#f0c465"/><path d="M46 20 L42 34 L36 47 M42 34 L50 47 M37 26 L53 19" stroke="#f0c465" stroke-width="3" stroke-linecap="round" fill="none"/></svg>`
+  }
+];
+
+// === STATE GAME ===
+let view = "splash1";
+let activeTopic = "legalitas";
+let S = { i: 0, lives: 3, score: 0, ans: null, over: false, done: false };
+const $ = s => document.querySelector(s);
+
+function setView(v) {
+  playTone("click");
+  view = v;
+  render();
+}
+
+function toggleSound() {
+  soundOn = !soundOn;
+  if (soundOn) playTone("click");
+  render();
+}
+
+// === SVG LOGO STUDIO & LOGO GAME ===
+function svgStudioLogo(size = 135) {
+  return `
+  <svg width="${size}" height="${size}" viewBox="0 0 180 180" aria-label="Logo Arena Vanguard Game Studio">
+    <defs>
+      <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fff0b3"/>
+        <stop offset="50%" stop-color="#d49b3b"/>
+        <stop offset="100%" stop-color="#875516"/>
+      </linearGradient>
+    </defs>
+    <polygon points="14,125 46,98 46,136" fill="url(#goldGrad)"/>
+    <polygon points="166,125 134,98 134,136" fill="url(#goldGrad)"/>
+    <path d="M42 32 L90 16 L138 32 L138 92 C138 125 90 150 90 150 C90 150 42 125 42 92 Z" fill="#132238" stroke="url(#goldGrad)" stroke-width="5"/>
+    <rect x="56" y="64" width="68" height="36" rx="6" fill="none" stroke="url(#goldGrad)" stroke-width="3"/>
+    <circle cx="68" cy="76" r="3" fill="#e6b85c"/><circle cx="78" cy="76" r="3" fill="#e6b85c"/>
+    <circle cx="68" cy="88" r="3" fill="#e6b85c"/><circle cx="78" cy="88" r="3" fill="#e6b85c"/>
+    <circle cx="102" cy="76" r="3.5" fill="#e6b85c"/><circle cx="114" cy="76" r="3.5" fill="#e6b85c"/>
+    <circle cx="102" cy="88" r="3.5" fill="#e6b85c"/><circle cx="114" cy="88" r="3.5" fill="#e6b85c"/>
+    <polygon points="62,38 74,38 90,104 106,38 118,38 90,130" fill="url(#goldGrad)" stroke="#1b1408" stroke-width="2"/>
+    <polygon points="90,22 97,38 92,38 92,115 88,115 88,38 83,38" fill="#fff3c4"/>
+    <text x="90" y="145" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="700" font-size="18" fill="url(#goldGrad)" stroke="#0f172a" stroke-width="0.6">ARENA VANGUARD</text>
+    <text x="90" y="160" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="700" font-size="11" fill="#f7dfa0" letter-spacing="1.5">GAME STUDIO</text>
+    <text x="90" y="172" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="700" font-size="7.5" fill="#cbd5e1" letter-spacing="1.2">LEADING THE CHARGE</text>
+  </svg>`;
+}
+
+function svgGameLogo(size = 145) {
+  return `
+  <svg width="${size}" height="${size}" viewBox="0 0 180 180" aria-label="Logo Game Heavy Metal">
+    <defs>
+      <linearGradient id="steelGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#e2e8f0"/>
+        <stop offset="50%" stop-color="#7c8ea6"/>
+        <stop offset="100%" stop-color="#334155"/>
+      </linearGradient>
+      <radialGradient id="orbGlow" cx="35%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="45%" stop-color="#38bdf8"/>
+        <stop offset="100%" stop-color="#3b82f6"/>
+      </radialGradient>
+    </defs>
+    <circle cx="90" cy="84" r="66" fill="#1e293b" stroke="#94a3b8" stroke-width="5"/>
+    <circle cx="90" cy="84" r="56" fill="none" stroke="#64748b" stroke-width="6" stroke-dasharray="10 6"/>
+    <polygon points="46,126 60,52 90,94 120,52 134,126 116,126 108,86 90,112 72,86 64,126" fill="url(#steelGrad)" stroke="#0f172a" stroke-width="2"/>
+    <path d="M58 56 Q90 36 122 50" fill="none" stroke="#a855f7" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="80" cy="64" r="7" fill="none" stroke="#93c5fd" stroke-width="3"/>
+    <path d="M78 73 L74 102 L62 122 M74 102 L88 122 M76 80 L64 88 L72 76 M76 80 L114 54" stroke="#93c5fd" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <circle cx="118" cy="52" r="11" fill="url(#orbGlow)" stroke="#e0f2fe" stroke-width="1.5"/>
+    <rect x="24" y="128" width="132" height="26" rx="5" fill="#111827" stroke="#94a3b8" stroke-width="2.5"/>
+    <text x="90" y="147" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="700" font-size="20" fill="url(#steelGrad)" letter-spacing="1">HEAVY METAL</text>
+    <rect x="52" y="154" width="76" height="15" rx="3" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="90" y="165" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="700" font-size="9" fill="#fbbf24" letter-spacing="1">TOLAK PELURU</text>
+  </svg>`;
+}
+
+function svgDenisAvatar() {
+  return `
+  <svg viewBox="0 0 60 60" width="100%" height="100%">
+    <rect width="60" height="60" fill="#1f2d3d"/>
+    <path d="M12 60 C12 44 48 44 48 60 Z" fill="#1d4ed8"/>
+    <polygon points="22,45 30,57 38,45" fill="#dc2626"/>
+    <rect x="25" y="36" width="10" height="10" rx="3" fill="#f5cca8"/>
+    <circle cx="30" cy="25" r="13" fill="#f5cca8"/>
+    <path d="M17 23 C17 10 43 10 43 23 C39 17 21 17 17 23 Z" fill="#1e1b18"/>
+    <rect x="20" y="22" width="8" height="6" rx="1.5" fill="none" stroke="#111" stroke-width="1.8"/>
+    <rect x="32" y="22" width="8" height="6" rx="1.5" fill="none" stroke="#111" stroke-width="1.8"/>
+    <line x1="28" y1="25" x2="32" y2="25" stroke="#111" stroke-width="1.8"/>
+    <circle cx="24" cy="25" r="1.4" fill="#111"/><circle cx="36" cy="25" r="1.4" fill="#111"/>
+    <path d="M26 32 Q30 35 34 32" fill="none" stroke="#8c4a32" stroke-width="1.6" stroke-linecap="round"/>
+  </svg>`;
+}
+
+// === RENDER HEADER & DASHBOARD ===
+function renderHeader() {
+  const pct = Math.round(((S.done ? 6 : S.i) / 6) * 100);
+  const hearts = "♥".repeat(S.lives) + "♡".repeat(3 - S.lives);
+  return `
+  <header class="game-header">
+    <div class="header-brand">
+      ${svgStudioLogo(64)}
+    </div>
+    <div class="header-title">
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px">
+        ${svgGameLogo(52)}
+        <div>
+          <h1>HEAVY METAL:</h1>
+          <span class="ribbon-sub">MENGEJAR REKOR BARU</span>
+        </div>
+      </div>
+    </div>
+    <div class="dash-wrap">
+      <div class="quick-tools">
+        <button class="tool-btn" onclick="setView('map')" title="Buka Peta Pulau">🧭 maps</button>
+        <button class="tool-btn" onclick="toggleSound()" title="Suara Efek">${soundOn ? "🔊 sound" : "🔇 mute"}</button>
+      </div>
+      <div class="athlete-box">
+        <div class="athlete-stats">
+          <div class="box-lbl">DASHBOARD ATLET</div>
+          <div>Poin: <strong style="color:var(--gold)">${S.score}</strong></div>
+          <div>Energi Dorongan: <strong>${pct}%</strong></div>
+          <div class="mini-bar"><div style="width:${pct}%"></div></div>
+          <div>Nyawa: <span class="hearts">${hearts}</span></div>
+        </div>
+        <div class="denis-mini-avatar" title="Atlet: Denis">${svgDenisAvatar()}</div>
+      </div>
+    </div>
+  </header>`;
+}
+
+// === RENDER NAVIGASI BAWAH ===
+function renderNav() {
+  const navEl = $("#navDock");
+  if (view === "splash1" || view === "splash2") {
+    navEl.style.display = "none";
+    return;
+  }
+  navEl.style.display = "flex";
+  const tabs = [
+    ["home", "Beranda"],
+    ["guide", "Panduan"],
+    ["goal", "Tujuan & Manfaat"],
+    ["map", "Map"],
+    ["game", "Game"],
+    ["profile", "Referensi & Profil"]
+  ];
+  navEl.innerHTML = tabs.map(([id, label]) =>
+    `<button class="nav-tab ${view === id ? "active" : ""}" onclick="setView('${id}')">${label}</button>`
+  ).join("");
+}
+
+// === RENDER MASING-MASING LAYAR ===
+function renderSplash1() {
+  return `
+  <div class="splash-box">
+    <div class="float-logo">${svgStudioLogo(200)}</div>
+    <div class="splash-actions">
+      <button class="btn-metal" onclick="setView('splash2')">Lanjut →</button>
+      <button class="btn-dark" onclick="setView('home')">Lewati ke Beranda</button>
+    </div>
+  </div>`;
+}
+
+function renderSplash2() {
+  return `
+  <div class="splash-box">
+    <div class="float-logo">${svgGameLogo(215)}</div>
+    <div class="splash-actions">
+      <button class="btn-metal" onclick="setView('home')">Masuk ke Beranda →</button>
+    </div>
+  </div>`;
+}
+
+function renderHome() {
+  const cur = TOPICS.find(t => t.id === activeTopic) || TOPICS[0];
+  return `
+  ${renderHeader()}
+  <div class="home-grid">
+    ${TOPICS.map(t => `
+      <div class="topic-card ${t.id === cur.id ? "active" : ""}" onclick="selectTopic('${t.id}')">
+        ${t.svg}
+        <h3>${t.title}</h3>
+      </div>
+    `).join("")}
+  </div>
+  <div class="info-drawer">
+    <h4>📘 ${cur.title}</h4>
+    <p>${cur.desc}</p>
+  </div>
+  <div style="text-align:center">
+    <button class="btn-metal" onclick="setView('map')">📖 MULAI LATIHAN / MASUK KE MAP</button>
+  </div>`;
+}
+
+function selectTopic(id) {
+  playTone("click");
+  activeTopic = id;
+  render();
+}
+
+function renderMap() {
+  const activeIdx = Math.min(S.i, 5);
+  const nodes = [
+    { n: 1, x: 130, y: 120, title: "Sekolah", sub: "Ruang teori" },
+    { n: 2, x: 205, y: 190, title: "Sektor lapangan", sub: "Outdoor" },
+    { n: 3, x: 335, y: 205, title: "Gymnasium", sub: "Latihan beban" },
+    { n: 4, x: 465, y: 185, title: "GOR Daerah", sub: "Persiapan lomba" },
+    { n: 5, x: 455, y: 110, title: "Gymnasium", sub: "Latihan elite" },
+    { n: 6, x: 605, y: 95, title: "Stadion Nasional", sub: "Final kejuaraan" }
+  ];
+  const curNode = nodes[activeIdx];
+  return `
+  ${renderHeader()}
+  <div class="island-wrap">
+    <div class="map-banner">PETA UTAMA: PERJALANAN LATIHAN</div>
+    <svg class="map-svg" viewBox="0 0 760 280" aria-label="Peta Pulau Latihan Tolak Peluru">
+      <path d="M90 120 Q130 55 270 65 Q440 50 585 62 Q685 75 675 135 Q665 205 520 222 Q340 235 170 218 Q75 195 90 120 Z" fill="#8b6b43" stroke="#5c4324" stroke-width="4"/>
+      <path d="M104 122 Q140 68 272 76 Q435 63 576 74 Q666 85 657 136 Q648 194 514 209 Q340 221 178 206 Q92 186 104 122 Z" fill="#6ca346" stroke="#4f7c2e" stroke-width="2.5"/>
+      <g fill="#3f7332" opacity="0.85">
+        <polygon points="260,100 268,122 252,122"/><polygon points="282,108 290,130 274,130"/>
+        <polygon points="304,96 312,118 296,118"/><polygon points="274,138 283,162 265,162"/>
+        <polygon points="325,134 333,156 317,156"/><polygon points="352,112 360,134 344,134"/>
+      </g>
+      <path d="M130 120 L205 190 L335 205 L465 185 L455 110 L605 95" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-dasharray="7 6"/>
+      ${nodes.map((nd, idx) => {
+        const isCurrent = idx === activeIdx && !S.done && !S.over;
+        const isPassed = idx < activeIdx || S.done;
+        const pinColor = isCurrent ? "#f97316" : isPassed ? "#16a34a" : "#64748b";
+        return `
+        <g class="map-pin" onclick="enterLocation(${idx})">
+          ${isCurrent ? `<circle cx="${nd.x}" cy="${nd.y - 26}" r="18" fill="none" stroke="#fde047" stroke-width="2.5" class="pin-pulse"/>` : ""}
+          <path d="M${nd.x} ${nd.y - 8} C${nd.x - 12} ${nd.y - 22} ${nd.x - 12} ${nd.y - 38} ${nd.x} ${nd.y - 38} C${nd.x + 12} ${nd.y - 38} ${nd.x + 12} ${nd.y - 22} ${nd.x} ${nd.y - 8} Z" fill="${pinColor}" stroke="#fff" stroke-width="2"/>
+          <text x="${nd.x}" y="${nd.y - 23}" text-anchor="middle" fill="#fff" font-family="Oswald,sans-serif" font-size="13" font-weight="700">${nd.n}</text>
+          <rect x="${nd.x - 54}" y="${nd.y - 2}" width="108" height="28" rx="4" fill="#3a2511" stroke="#d4a24c" stroke-width="1.5"/>
+          <text x="${nd.x}" y="${nd.y + 10}" text-anchor="middle" fill="#fff7e6" font-family="Oswald,sans-serif" font-size="11" font-weight="700">${nd.title}</text>
+          <text x="${nd.x}" y="${nd.y + 21}" text-anchor="middle" fill="#e2c992" font-family="Nunito,sans-serif" font-size="9" font-weight="700">${nd.sub}</text>
+        </g>`;
+      }).join("")}
+      <g transform="translate(532,186)">
+        <circle cx="0" cy="0" r="18" fill="#2c1d0e" stroke="#e0b052" stroke-width="2"/>
+        <polygon points="0,-13 4,0 0,3 -4,0" fill="#fde047"/>
+        <polygon points="0,13 4,0 0,-3 -4,0" fill="#9ca3af"/>
+        <text x="0" y="-22" text-anchor="middle" fill="#fff" font-family="Oswald,sans-serif" font-size="11">U</text>
+      </g>
+    </svg>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div style="font-size:13.5px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)">
+        ${S.done ? "Semua 6 arena telah diselesaikan!" : S.over ? "Nyawa habis — ulangi perjalanan dari awal." : `Lokasi aktif: ${curNode.n}. ${curNode.title} (${curNode.sub})`}
+      </div>
+      ${S.done || S.over
+        ? `<button class="btn-metal" onclick="resetGame()">Main Lagi ↻</button>`
+        : `<button class="btn-metal" onclick="enterLocation(${activeIdx})">Masuk ${curNode.title} →</button>`
+      }
+    </div>
+  </div>`;
+}
+
+function enterLocation(idx) {
+  if (S.over || S.done) return;
+  playTone("click");
+  S.i = Math.min(Math.max(idx, 0), 5);
+  S.ans = null;
+  view = "game";
+  render();
+}
+
+function renderGame() {
+  if (S.over || S.done) {
+    const passed = S.done && S.score >= 500;
+    return `
+    ${renderHeader()}
+    <div class="profile-plate" style="text-align:center;justify-content:center;gap:14px">
+      <h2 style="margin:0;color:${passed ? "var(--gold)" : "#ff7b6b"};font-size:30px">
+        ${S.over ? "LATIHAN TERHENTI (NYAWA HABIS)" : passed ? "REKOR BARU TERPECAHKAN! 🏆" : "PERJALANAN LATIHAN SELESAI"}
+      </h2>
+      <p style="margin:0 auto;max-width:560px;font-size:15px;line-height:1.5">
+        ${S.over
+          ? "Denis kehabisan energi dan nyawa di arena. Pelajari kembali aturan & teknik tolak peluru lalu coba lagi!"
+          : passed
+            ? "Luar biasa! Denis berhasil menuntaskan tantangan dan meraih skor tinggi bersama Coach Bagas."
+            : "Bagus! Kamu sudah menyelesaikan sesi latihan. Kumpulkan minimal 500 poin untuk memecahkan Rekor Baru."}
+      </p>
+      <div style="font-family:Oswald,sans-serif;font-size:22px;color:var(--gold)">
+        SKOR AKHIR: ${S.score} POIN • SISA NYAWA: ${S.lives}/3
+      </div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <button class="btn-metal" onclick="resetGame()">Mulai Ulang Kuis ↻</button>
+        <button class="btn-dark" onclick="setView('home')">Kembali ke Beranda</button>
+      </div>
+    </div>`;
+  }
+
+  const q = Q[Math.min(S.i, 5)];
+  const answered = S.ans !== null;
+  const isCorrect = answered && S.ans === q.a;
+  const energyPct = Math.round(((S.i + (isCorrect ? 1 : 0)) / 6) * 100);
+
+  return `
+  ${renderHeader()}
+  <div class="arena-banner">
+    HEAVY METAL: THE JOURNEY OF DENIS AND BAGAS — QUIZ SESSION &amp; LIVE TRAINING
+  </div>
+  <div class="arena-split">
+    <div class="stage-visual">
+      <div class="goal-sign">
+        <small>CURRENT GOAL • ${q.loc.toUpperCase()}</small>
+        <b>${q.goal}</b>
+      </div>
+
+      <svg viewBox="0 0 340 220" style="width:100%;max-height:245px;margin:6px 0;border-radius:6px" aria-label="Denis di Tengah dan Coach Bagas di Sampingnya">
+        <defs>
+          <linearGradient id="skyField" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2563eb"/>
+            <stop offset="70%" stop-color="#60a5fa"/>
+            <stop offset="100%" stop-color="#bae6fd"/>
+          </linearGradient>
+          <linearGradient id="grassField" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#4d9e3b"/>
+            <stop offset="55%" stop-color="#3a7d2c"/>
+            <stop offset="100%" stop-color="#28591e"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Langit & cakrawala lapangan -->
+        <rect x="0" y="0" width="340" height="112" fill="url(#skyField)"/>
+        <ellipse cx="55" cy="26" rx="22" ry="8" fill="#ffffff" opacity="0.75"/>
+        <ellipse cx="282" cy="24" rx="26" ry="9" fill="#ffffff" opacity="0.75"/>
+        <rect x="0" y="88" width="340" height="24" fill="#3b5249"/>
+        <g fill="#2d6a32">
+          <circle cx="20" cy="88" r="14"/><circle cx="40" cy="90" r="11"/><circle cx="60" cy="88" r="13"/>
+          <circle cx="278" cy="88" r="14"/><circle cx="298" cy="90" r="12"/><circle cx="318" cy="88" r="14"/>
+        </g>
+
+        <!-- Rumput lapangan tolak peluru & garis sektor terpusat di tengah -->
+        <rect x="0" y="108" width="340" height="112" fill="url(#grassField)"/>
+        <line x1="176" y1="172" x2="336" y2="124" stroke="#f8fafc" stroke-width="2.5" opacity="0.88"/>
+        <line x1="176" y1="180" x2="336" y2="212" stroke="#f8fafc" stroke-width="2.5" opacity="0.88"/>
+        <path d="M242 154 A60 32 0 0 1 242 194" fill="none" stroke="#fde047" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.85"/>
+
+        <!-- Lingkaran tolakan & stop board tepat di tengah (x = 170) -->
+        <ellipse cx="170" cy="176" rx="54" ry="18" fill="#9ca3af" stroke="#f8fafc" stroke-width="2.5"/>
+        <ellipse cx="170" cy="176" rx="46" ry="14" fill="#6b7280" stroke="#374151" stroke-width="1.5"/>
+        <path d="M209 168 Q221 176 209 184" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+
+        <!-- Denis berdiri tepat di tengah lingkaran tolakan -->
+        <g transform="translate(145,44)" style="animation:denisBreathe 2.4s ease-in-out infinite">
+          <ellipse cx="25" cy="126" rx="22" ry="6" fill="#0f172a" opacity="0.4"/>
+          <line x1="18" y1="80" x2="13" y2="123" stroke="#1e3a8a" stroke-width="10" stroke-linecap="round"/>
+          <line x1="32" y1="80" x2="38" y2="123" stroke="#1e3a8a" stroke-width="10" stroke-linecap="round"/>
+          <rect x="6" y="120" width="14" height="6" rx="3" fill="#f8fafc"/>
+          <rect x="32" y="120" width="14" height="6" rx="3" fill="#f8fafc"/>
+          <rect x="11" y="36" width="28" height="45" rx="7" fill="#1d4ed8" stroke="#0f172a" stroke-width="1.5"/>
+          <polygon points="13,38 25,58 37,38" fill="#dc2626"/>
+          <path d="M12 42 L2 52 L11 33" stroke="#1d4ed8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <circle cx="11" cy="31" r="7" fill="#64748b" stroke="#e2e8f0" stroke-width="1.5"/>
+          <line x1="39" y1="42" x2="46" y2="74" stroke="#1d4ed8" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="25" cy="20" r="13" fill="#f5cca8"/>
+          <path d="M12 18 C12 4 38 4 38 18 C34 11 16 11 12 18 Z" fill="#1e1b18"/>
+          <rect x="16" y="17" width="7" height="5" rx="1" fill="none" stroke="#111" stroke-width="1.5"/>
+          <rect x="27" y="17" width="7" height="5" rx="1" fill="none" stroke="#111" stroke-width="1.5"/>
+          <text x="25" y="140" text-anchor="middle" font-family="Oswald,sans-serif" font-size="9.5" fill="#ffffff" stroke="#0f172a" stroke-width="0.5">DENIS</text>
+        </g>
+      </svg>
+
+      <div style="background:rgba(15,23,32,.85);border:1px solid #38bdf8;border-radius:6px;padding:7px 10px;font-size:12.5px;line-height:1.4;color:#e0f2fe">
+        <strong style="color:#7dd3fc">Coach Bagas:</strong> ${q.tip}
+      </div>
+    </div>
+
+    <div class="quiz-panel">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="q-badge">SOAL ${S.i + 1} / 6 • ${q.loc}</span>
+          <span style="font-size:12px;color:#ff6b5b">Nyawa: ${"♥".repeat(S.lives)}${"♡".repeat(3 - S.lives)}</span>
+        </div>
+        <div class="q-text">${q.t}</div>
+
+        <div class="opts-grid">
+          ${q.o.map((opt, idx) => {
+            let cls = "opt-btn";
+            if (answered) {
+              if (idx === q.a) cls += " ok";
+              else if (idx === S.ans) cls += " bad";
+            }
+            return `
+            <button class="${cls}" ${answered ? "disabled" : ""} onclick="answerQuiz(${idx})">
+              <b>${"ABCD"[idx]}</b>
+              <span>${opt}</span>
+            </button>`;
+          }).join("")}
+        </div>
+
+        ${answered ? `
+          <div class="feedback-box ${isCorrect ? "ok" : "bad"}">
+            <strong>${isCorrect ? "✔ JAWABAN BENAR (+100 POIN):" : "✖ KURANG TEPAT (-1 NYAWA):"}</strong>
+            ${q.e}
+          </div>
+        ` : ""}
+      </div>
+
+      <div style="margin-top:10px">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:3px">
+          <span>Energi Dorongan</span><span>${energyPct}%</span>
+        </div>
+        <div class="mini-bar" style="height:10px"><div style="width:${energyPct}%"></div></div>
+        ${answered ? `
+          <div style="text-align:right;margin-top:8px">
+            <button class="btn-metal" style="padding:7px 18px;font-size:14px" onclick="nextLocation()">
+              ${S.over ? "Lihat Hasil" : S.i === 5 ? "Lihat Hasil Akhir 🏆" : "Lanjut ke Peta →"}
+            </button>
+          </div>
+        ` : ""}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderGuide() {
+  return `
+  ${renderHeader()}
+  <div class="cols-3">
+    <div class="metal-card">
+      <h3>1. PERSIAPAN</h3>
+      <ul>
+        <li>Pastikan atlet dalam kondisi siap dan fokus sebelum masuk arena.</li>
+        <li>Posisikan kaki di dalam lingkaran tolakan berdiameter 2,135 m.</li>
+        <li>Pegang peluru di pangkal jari dan tempelkan di leher bawah rahang.</li>
+        <li>Fokus pada arah sektor tolakan bersudut 34,92°.</li>
+      </ul>
+    </div>
+    <div class="metal-card">
+      <h3>2. CARA BERMAIN</h3>
+      <ul>
+        <li><strong>Jawab Pertanyaan:</strong> Di setiap lokasi latihan terdapat soal pilihan ganda A, B, C, D.</li>
+        <li><strong>Jawaban Benar:</strong> Menambah +100 poin dan mengisi Energi Dorongan Denis.</li>
+        <li><strong>Aturan Nyawa:</strong> Kamu memiliki 3 Nyawa (♥). Setiap jawaban salah mengurangi 1 Nyawa.</li>
+      </ul>
+    </div>
+    <div class="metal-card">
+      <h3>3. CARA MENGUKUR REKOR</h3>
+      <ul>
+        <li>Jarak tolakan diukur dari tepi dalam balok penahan hingga bekas jatuh peluru pertama di sektor sah.</li>
+        <li>Keluar dari lingkaran wajib lewat bagian belakang setelah peluru mendarat.</li>
+        <li>Kumpulkan minimal <strong>500 poin</strong> untuk memecahkan Rekor Baru!</li>
+      </ul>
+    </div>
+  </div>
+  <div style="text-align:center">
+    <button class="btn-metal" onclick="setView('map')">MULAI KUIS DI PETA →</button>
+  </div>`;
+}
+
+function renderGoal() {
+  return `
+  ${renderHeader()}
+  <div class="cols-2">
+    <div class="metal-card">
+      <h3>🎯 TUJUAN — RAIH REKOR SEJAUH MUNGKIN!</h3>
+      <ul>
+        <li><strong>Pelajari Teknik:</strong> Memahami cara memegang dan menolak peluru dengan benar.</li>
+        <li><strong>Latih Koordinasi:</strong> Menguasai gaya ortodoks maupun gaya O’Brien.</li>
+        <li><strong>Kuasai Sudut:</strong> Menentukan sudut tolakan optimal 40°–42° agar jarak maksimal.</li>
+        <li><strong>Patuhi Aturan:</strong> Memahami legalitas berat alat (7,26 kg / 4 kg) dan sektor 34,92°.</li>
+        <li><strong>Target Rekor:</strong> Menyelesaikan 6 arena dan melampaui rekor nasional.</li>
+      </ul>
+    </div>
+    <div class="metal-card">
+      <h3>⭐ MANFAAT — LATIHAN HARI INI, PRESTASI ESOK</h3>
+      <ul>
+        <li><strong>Melatih Fisik & Kekuatan:</strong> Membantu meningkatkan daya ledak otot lengan, bahu, dan kaki.</li>
+        <li><strong>Melatih Konsentrasi:</strong> Mengasah ketelitian dalam membaca aturan dan teknik olahraga.</li>
+        <li><strong>Meningkatkan Strategi:</strong> Menentukan sudut dan awalan yang paling efektif.</li>
+        <li><strong>Membangun Percaya Diri:</strong> Setiap tantangan yang terlewati meningkatkan kesiapan bertanding.</li>
+      </ul>
+    </div>
+  </div>`;
+}
+
+function renderProfile() {
+  const completed = S.done ? 6 : S.i;
+  const pct = Math.round((completed / 6) * 100);
+  return `
+  ${renderHeader()}
+  <div class="profile-plate">
+    <div class="profile-head">
+      <div style="width:74px;height:74px;border-radius:10px;border:2.5px solid var(--gold);overflow:hidden;flex-shrink:0">
+        ${svgDenisAvatar()}
+      </div>
+      <div>
+        <h2 style="margin:0;color:var(--gold);font-size:24px">PROFIL ATLET LENGKAP: Denis</h2>
+        <div style="color:#d4cbb8;font-size:14px;margin-top:2px">SPESIALISASI: <strong>Tolak Peluru (Shot Put)</strong></div>
+        <div style="color:var(--muted);font-size:13px">Pelatih Utama: Coach Bagas • Tim: Arena Vanguard Athletics</div>
+      </div>
+    </div>
+
+    <div>
+      <div style="display:flex;justify-content:space-between;font-family:Oswald,sans-serif;color:var(--gold);font-size:15px">
+        <span>PROGRESS MUSIM INI (${completed}/6 ARENA)</span>
+        <span>${pct}% • SKOR: ${S.score}</span>
+      </div>
+      <div class="season-bar"><div style="width:${pct}%"></div></div>
+    </div>
+
+    <div style="text-align:center;padding:10px;background:rgba(0,0,0,.3);border-radius:8px;border:1px solid #5c4b32">
+      <div style="font-family:Oswald,sans-serif;color:var(--gold);font-size:14px;letter-spacing:.08em">KATA-KATA MOTIVASI:</div>
+      <div style="font-style:italic;font-size:15px;color:#f7efd9;margin-top:3px">“Setiap tolakan adalah langkah menuju puncak prestasi.”</div>
+    </div>
+
+    <div style="font-size:13px;color:var(--muted);line-height:1.5">
+      <strong style="color:#e6dcc8">Referensi Peraturan:</strong> Peraturan Teknis Perlombaan Atletik Nomor Tolak Peluru (World Athletics / PASI) — Standar berat peluru senior (7,26 kg putra, 4 kg putri), diameter lingkaran 2,135 m, sudut sektor 34,92°, serta teknik gaya Ortodoks &amp; gaya Parry O’Brien.
+    </div>
+  </div>`;
+}
+
+function answerQuiz(idx) {
+  if (S.ans !== null) return;
+  S.ans = idx;
+  if (idx === Q[S.i].a) {
+    S.score += 100;
+    playTone("ok");
+  } else {
+    S.lives = Math.max(0, S.lives - 1);
+    playTone("bad");
+    if (S.lives === 0) S.over = true;
+  }
+  render();
+}
+
+function nextLocation() {
+  playTone("click");
+  if (S.over) {
+    render();
+    return;
+  }
+  S.ans = null;
+  S.i++;
+  if (S.i >= 6) {
+    S.done = true;
+    S.i = 6;
+    if (S.score >= 500) playTone("win");
+    render();
+  } else {
+    view = "map";
+    render();
+  }
+}
+
+function resetGame() {
+  playTone("click");
+  S = { i: 0, lives: 3, score: 0, ans: null, over: false, done: false };
+  view = "map";
+  render();
+}
+
+function render() {
+  const views = {
+    splash1: renderSplash1,
+    splash2: renderSplash2,
+    home: renderHome,
+    map: renderMap,
+    game: renderGame,
+    guide: renderGuide,
+    goal: renderGoal,
+    profile: renderProfile
+  };
+  $("#appContent").innerHTML = (views[view] || renderHome)();
+  renderNav();
+}
+
+render();
+</script>
+</body>
+</html>
